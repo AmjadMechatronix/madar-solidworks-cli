@@ -1,96 +1,56 @@
-<div align="center">
+# MadarSW (msw)
 
-# MadarSW — AI-Friendly SolidWorks CLI
+A small C# command-line tool for reading, checking, and exporting SolidWorks parts and assemblies without opening the full GUI every time.
 
-**Ultra-compact C# CLI for inspecting, checking, diffing, building, and exporting SolidWorks parts & assemblies with minimal AI token usage.**
+Opening SolidWorks just to check mass, dimensions, BOM, or interference between two parts gets slow quickly. `msw.exe` talks to its own hidden SolidWorks session through the Running Object Table (`SolidWorks_PID_<pid>`), prints a few lines to stdout, and saves the full output to disk.
 
-![Status](https://img.shields.io/badge/Status-Active%20Development-orange?style=for-the-badge)
-![Language](https://img.shields.io/badge/Language-C%23-0ea5e9?style=for-the-badge)
-![License](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)
-![Stars](https://img.shields.io/github/stars/AmjadMechatronix/madar-solidworks-cli?style=for-the-badge&color=facc15)
-![Last Commit](https://img.shields.io/github/last-commit/AmjadMechatronix/madar-solidworks-cli?style=for-the-badge&color=6366f1)
+Status: work in progress. I use it daily on conveyor and bottling-line assemblies.
 
-</div>
+![msw terminal output](docs/media/cli-preview.png)
 
----
+## Commands
 
-## Preview
+| Command | What it does |
+| --- | --- |
+| `msw brief <file>` | Short summary of a part or assembly (counts, mass, bounding box) |
+| `msw dims <file> [filter]` | Lists sketch/feature dimensions, optionally filtered by name |
+| `msw find <file> <text>` | Finds where a feature, dimension, or component sits |
+| `msw check <file>` | Rebuild errors, missing references, under-defined sketches |
+| `msw measure <file>` | Bounding box, mass, center of mass |
+| `msw bom <assembly> [out.csv]` | Exports bill of materials |
+| `msw clash <assembly> [part]` | Static interference check in the current position |
+| `msw diff <file1> <file2>` | Compares two versions of a part or assembly |
+| `msw make <recipe.txt> <new.sldprt>` | Builds a part from a simple text recipe (see `examples/`) |
+| `msw setdim <src> <new.sldprt> D1@Sketch1=8` | Saves a copy with updated dimensions |
+| `msw export <file> <new.step>` | Exports to STEP (or other supported format) |
+| `msw shot <file> <new.png>` | Renders a quick PNG snapshot |
+| `msw sessions` / `msw stop` | Lists open SolidWorks processes / closes the worker session only |
 
-![MadarSW CLI compact SolidWorks inspection output](docs/media/cli-preview.png)
-*MadarSW CLI compact SolidWorks inspection output*
+## Safety notes
 
-## Key Features
+- Never saves over an existing file. Every write command expects a new output path.
+- Reads the last saved version on disk, so unsaved edits in your open window are ignored.
+- Tracks the worker process by PID and start time in `%USERPROFILE%\MadarSW\worker.txt`. If you open a file inside that worker window, it detaches and starts a fresh one next time.
 
-- **Token-minimal output**: Prints concise engineering summaries (`brief`, `dims`, `find`, `check`, `measure`, `bom`, `clash`, `diff`) and writes full JSON/CSV details to disk.
-- **Safe CAD generation**: `make`, `setdim`, `export`, and `shot` never overwrite existing files — every output is written to a new file.
-- **Isolated SolidWorks session**: Runs in its own hidden background SolidWorks instance and detaches automatically if a user opens a file inside it.
-- **AI-ready workflow**: Includes a ready-to-use `skill/SKILL.md` instruction file for coding agents plus a built-in `savings` tracker.
+## Build and install
 
-## Quick Start
+Requirements: Windows with SolidWorks installed (uses the built-in .NET Framework `csc.exe`, no Visual Studio needed).
 
 ```powershell
-# 1. Build msw.exe from source (requires SolidWorks installed)
 .\build.ps1
-
-# 2. Install locally (no admin rights required)
 .\install.cmd
-
-# 3. Inspect any part or assembly in a few lines
-msw brief path\to\Part.SLDPRT
-msw clash path\to\Assembly.SLDASM
-msw savings
 ```
 
-## Project Structure
+This copies `msw.exe` to `%USERPROFILE%\MadarSW\msw.exe` without requiring admin rights. Run `.\uninstall.cmd` to remove it.
 
-```text
-madar-solidworks-cli/
-├── .gitignore
-├── build.ps1
-├── docs/
-  ├── media/
-    ├── cli-preview.png
-  ├── README.ar.md
-├── examples/
-  ├── flange.txt
-  ├── sensor_plate.txt
-├── install.cmd
-├── install.ps1
-├── LICENSE
-├── README.md
-├── skill/
-  ├── SKILL.md
-├── src/
-  ├── Core.cs
-  ├── Read.cs
-  ├── Write.cs
-├── uninstall.cmd
-├── uninstall.ps1
-```
+## Still to test / TODO
 
-## Roadmap
+- Drawing export to PDF and DXF
+- Attaching to an existing session with `--pid`
+- Prebuilt binaries under GitHub Releases
 
-> This repository is **actively developed in public** — milestones below track completed work and upcoming engineering goals.
+## بالعربية
 
-- [x] Core COM bridge & isolated background SolidWorks session manager
-- [x] Read/inspect commands (`brief`, `dims`, `find`, `check`, `measure`, `bom`, `clash`, `diff`)
-- [x] Write/build commands (`make`, `setdim`, `export`, `shot`)
-- [x] AI agent skill integration (`skill/SKILL.md`)
-- [ ] Verify PDF/DXF drawing export command
-- [ ] Test `--pid` session attachment mode
-- [ ] Add GitHub Releases automated binary packaging
+أداة سطر أوامر خفيفة بلغة C# لقراءة وفحص وتصدير ملفات SolidWorks بدون فتح الواجهة الكاملة في كل مرة.
 
-## نبذة بالعربية
-
-أداة سطر أوامر بلغة C# لقراءة وفحص ومقارنة وبناء وتصدير ملفات SolidWorks بردود مختصرة جدًا مناسبة للعمل مع وكلاء الذكاء الاصطناعي.
-
-راجع الدليل العربي الكامل داخل: [docs/README.ar.md](docs/README.ar.md)
-
----
-
-### Author
-
-**Amjad Alolofi (AmjadMechatronix)** — Mechatronics & Industrial Automation Engineer  
-GitHub: [@AmjadMechatronix](https://github.com/AmjadMechatronix)
-
-*If this project helped you or inspired your engineering work, consider giving it a ⭐!*
+تشتغل في جلسة SolidWorks خلفية خاصة بها، وتكتب أسطر مختصرة في الطرفية وتحفظ التفاصيل في ملف منفصل، وما تحفظ فوق أي ملف أصلي أبدًا. التثبيت بالنقر مرتين على `install.cmd` (بعد البناء بـ `build.ps1`) ولا يحتاج صلاحيات مدير.
