@@ -1,0 +1,10 @@
+# Sensor mounting plate, 120 x 80 x 10
+box 120 80 10
+corner 8
+grid 9 2 2 90 50
+hole 30 0 0
+circ 5 6 45
+slot 20 6 0 -32 4
+material AISI 304
+prop Description=Sensor mounting plate
+expect 84210.17 0.01

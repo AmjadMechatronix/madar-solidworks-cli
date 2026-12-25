@@ -1,0 +1,38 @@
+# .NET / C# Build outputs
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+*.user
+*.suo
+out/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.tmp
+*.log
+
+# Secrets & local env
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+credentials.json
+depth_calibration.json
+
+# CAD / Large binaries
+*.SLDPRT
+*.SLDASM
+*.SLDDRW
+*.STEP
+*.STP
+*.zip
+*.7z
+*.rar

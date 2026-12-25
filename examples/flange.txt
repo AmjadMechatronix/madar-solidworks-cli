@@ -1,0 +1,7 @@
+# Flange with raised hub and bore
+cyl 100 12
+boss 50 20
+hole 25 0 0
+circ 9 4 80
+material AISI 304
+expect 114756.1 0.01
